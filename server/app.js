@@ -15,9 +15,10 @@ const router = require('./router.js');
 
 const port = process.env.PORT || process.env.NODE_PORT || 3000;
 
-//const dbURI = 'mongodb+srv://smd6167_db_user:XQdJpy2V9LTJEE05@cluster0.lx0m3rp.mongodb.net/DomoMaker';
 const dbURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1/AcroCatcher';
 
+
+//Connections to mongoDB
 mongoose.connect(dbURI).catch((err) => {
     if(err){
         console.log('Could not connect to database');
@@ -46,7 +47,7 @@ redisClient.connect().then(()=>{
         store: new RedisStore({
             client: redisClient,
         }),
-        secret: 'Domo Arigato',
+        secret: 'AcronymsSimplified',
         resave: false,
         saveUninitialized: false,
     }));

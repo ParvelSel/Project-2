@@ -1,15 +1,19 @@
 const models = require('../models');
 const Account = models.Account;
 
+//Simple login page rendering.
 const loginPage = (req, res) => {
   return res.render('login');
 };
 
+//Logout functionality. Terminates the user session and 
+// redirects to the homepage.
 const logout = (req, res) => {
   req.session.destroy();
   return res.redirect('/');
 };
 
+//Login functionality. Authenticates the user and creates a session.
 const login = (req, res) => {
     const username = `${req.body.username}`;
     const pass = `${req.body.pass}`;
@@ -28,12 +32,15 @@ const login = (req, res) => {
     });
 };
 
+//Signup functionality. Registers a new user and creates a 
+//session like login does.
 const signup = async(req, res) => {
+    const displayName = `${req.body.displayName}`;
     const username = `${req.body.username}`;
     const pass = `${req.body.pass}`;
     const pass2 = `${req.body.pass2}`;
 
-    if(!username || !pass || !pass2){
+    if(!displayName || !username || !pass || !pass2){
         return res.status(400).json({ error: 'All fields are required!' });
     }
 
@@ -43,22 +50,28 @@ const signup = async(req, res) => {
 
     try {
         const hash = await Account.generateHash(pass);
-        const newAccount = new Account({username, password: hash});
+        const newAccount = new Account({displayName, username, password: hash});
         await newAccount.save();
         req.session.account = Account.toAPI(newAccount);
         return res.json({ redirect: '/maker' });
     } catch (err) {
         console.log(err);
         if(err.code === 11000){
-            return res.status(400).json({ error: 'Username already in use!' });
+            return res.status(400).json({ error: 'Display name or username already in use!' });
         }
         return res.status(500).json({ error: 'An error occurred!' });
     }
+};
+
+const toggleCommunityMode = async (req, res) => {
+  req.session.account.communityMode = !req.session.account.communityMode;
+  return res.json({ communityMode: req.session.account.communityMode });
 };
 
 module.exports = {
   loginPage,
   logout,
   login,
-  signup
+  signup,
+  toggleCommunityMode
 };

@@ -12,8 +12,14 @@ const router = (app) => {
 
     app.get('/maker', mid.requiresLogin, controllers.Acronym.makerPage);
     app.post('/maker', mid.requiresLogin, controllers.Acronym.makeEntry);
+
+    app.post('/rateEntry', mid.requiresLogin, controllers.Acronym.updateRating);
+
+    app.post('/publishEntry', mid.requiresLogin, controllers.Acronym.publishEntry);
     
     app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
+
+    app.post('/toggleCommunityMode', mid.requiresLogin, controllers.Account.toggleCommunityMode);
 };
 
 module.exports = router;

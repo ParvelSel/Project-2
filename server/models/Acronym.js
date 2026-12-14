@@ -3,6 +3,7 @@ const _ = require('underscore');
 
 const setName = (name) => _.escape(name).trim();
 
+//Acronym schema, only the acronym itself is required by the user(assuming blacklisting)
 const AcronymSchema = new mongoose.Schema({
     acronym: {
         type: String,
@@ -10,41 +11,54 @@ const AcronymSchema = new mongoose.Schema({
         trim: true,
         set: setName,
     },
+    expandedForm: {
+        type: String,
+        trim: true,
+    },
     definition: {
         type: String,
-        required: true,
         trim: true,
     },
     tags: {
         type: String,
-        //default: [],
     },
     blacklist: {
         type: Boolean,
         default: false,
     },
-    owner: {
-        type: mongoose.Schema.ObjectId,
-        required: true,
+    ownerDisplayName: {
+        type: String,
+        trim: true,
         ref: 'Account',
     },
-    creator: {
-        type: String,
-        required: true,
-        trim: true,
+    owner: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'Account',
+    },
+    score: {
+        type: Number,
+        default: 0,
     },
     createdDate: {
         type: Date,
         default: Date.now,
     },
+    published:{
+        type: Boolean,
+        default: false,
+    }
 });
 
+//Converts to API formfactor
 AcronymSchema.statics.toAPI = (doc) => ({
     acronym: doc.acronym,
+    expandedForm: doc.expandedForm,
     definition: doc.definition,
     tags: doc.tags,
     blacklist: doc.blacklist,
-    creator: doc.creator,
+    ownerDisplayName: doc.ownerDisplayName,
+    score: doc.score,
+    published: doc.published,
 });
 
 const AcronymModel = mongoose.model('Acronym', AcronymSchema);
